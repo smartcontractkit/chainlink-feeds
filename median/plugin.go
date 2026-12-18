@@ -85,7 +85,7 @@ func (p *Plugin) NewMedianFactory(ctx context.Context, provider types.MedianProv
 		factory.ReportCodec = provider.ReportCodec()
 	}
 
-	s := &reportingPluginFactoryService{lggr: logger.Named(lggr, "ReportingPluginFactory"), ReportingPluginFactory: factory}
+	s := &reportingPluginFactoryService{Service: services.New("ReportingPluginFactory", lggr), lggr: logger.Named(lggr, "ReportingPluginFactory"), ReportingPluginFactory: factory}
 
 	p.SubService(s)
 
@@ -99,23 +99,9 @@ func (d *ZeroDataSource) Observe(ctx context.Context, reportTimestamp ocrtypes.R
 }
 
 type reportingPluginFactoryService struct {
-	services.StateMachine
+	services.Service
 	lggr logger.Logger
 	ocrtypes.ReportingPluginFactory
-}
-
-func (r *reportingPluginFactoryService) Name() string { return r.lggr.Name() }
-
-func (r *reportingPluginFactoryService) Start(ctx context.Context) error {
-	return r.StartOnce("ReportingPluginFactory", func() error { return nil })
-}
-
-func (r *reportingPluginFactoryService) Close() error {
-	return r.StopOnce("ReportingPluginFactory", func() error { return nil })
-}
-
-func (r *reportingPluginFactoryService) HealthReport() map[string]error {
-	return map[string]error{r.Name(): r.Healthy()}
 }
 
 // contractReaderContract adapts a [types.ContractReader] to [median.MedianContract].
